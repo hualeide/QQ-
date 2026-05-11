@@ -1,0 +1,19 @@
+# 敏感文件 - 含个人 Cookie
+qzone_cookie.txt
+
+# 输出目录
+qzone_output/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# 临时文件
+*.db
+*.tmp
+
+# IDE
+.idea/
+.vscode/
+*.swp
