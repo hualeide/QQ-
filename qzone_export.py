@@ -220,9 +220,9 @@ def api_request(url, params, cookie_str, method="GET", retries=5):
 # ── 数据抓取 ────────────────────────────────────────────
 def fetch_shuoshuo(qq, cookie_str):
     """抓取全部说说（含评论）"""
-    print("\n" + "=" * 60)
-    print("  说说 (ShuoShuo)")
-    print("=" * 60)
+    print("\n" + "═" * 50)
+    print("  💬 正在抓取「说说」...")
+    print("═" * 50)
 
     url = "https://user.qzone.qq.com/proxy/domain/taotao.qq.com/cgi-bin/emotion_cgi_msglist_v6"
     items = []
@@ -234,22 +234,23 @@ def fetch_shuoshuo(qq, cookie_str):
 
         items.extend(batch)
         page = pos // 40 + 1
-        print(f"  page {page}: +{len(batch)} (total {len(items)})")
+        bar = "▓" * min(page, 25) + "░" * max(0, 25 - min(page, 25))
+        print(f"  [{bar}] 第{page}页 +{len(batch)}条 (共{len(items)}条)")
 
         if len(batch) < 40 or data.get("code") != 0:
             break
         pos += len(batch)
         time.sleep(0.5)
 
-    print(f"  Done: {len(items)} shuoshuo")
+    print(f"\n  ✅ 说说抓取完成：共 {len(items)} 条")
     return items
 
 
 def fetch_blogs(qq, cookie_str):
     """抓取日志列表"""
-    print("\n" + "=" * 60)
-    print("  日志 (Blogs)")
-    print("=" * 60)
+    print("\n" + "═" * 50)
+    print("  📝 正在抓取「日志」...")
+    print("═" * 50)
 
     url = "https://h5.qzone.qq.com/proxy/domain/qzonestyle.gtimg.cn/qzone/app/blog/v6/bloglist.cgi"
     blogs = []
@@ -268,7 +269,7 @@ def fetch_blogs(qq, cookie_str):
         pos += len(batch)
         time.sleep(0.5)
 
-    print(f"  Done: {len(blogs)} blogs")
+    print(f"\n  ✅ 日志抓取完成：共 {len(blogs)} 篇")
     return blogs
 
 
@@ -461,7 +462,12 @@ def export_all(qq, cookie_str):
     POSTS_DIR.mkdir(parents=True, exist_ok=True)
     IMAGES_DIR.mkdir(parents=True, exist_ok=True)
 
-    print(f"\n[Info] g_tk = {get_g_tk(cookie_str)}")
+    print("\n" + "═" * 50)
+    print("  🔥 QZone Export - QQ空间内容导出")
+    print("═" * 50)
+    print(f"  🔑 已连接  |  QQ: {qq}")
+    print(f"  📁 输出到  |  {POSTS_DIR}")
+    print("═" * 50)
 
     count = 0
 
@@ -483,7 +489,7 @@ def export_all(qq, cookie_str):
     blogs = fetch_blogs(qq, cookie_str)
     for blog in blogs:
         bid = blog.get("blogId") or blog.get("blogid", "0")
-        print(f"  fetching blog: {blog.get('title', bid)[:30]}")
+        print(f"  📄 正在下载: {blog.get('title', bid)[:30]}...")
         try:
             detail = fetch_blog_content(bid, qq, cookie_str)
             if not detail:
@@ -501,12 +507,20 @@ def export_all(qq, cookie_str):
         count += 1
 
     # ── 结果 ──
-    print("\n" + "=" * 60)
-    print(f"  Done! {count} posts exported")
-    print(f"  Output: {OUTPUT_DIR}")
-    print(f"  Copy posts/ into Firefly src/content/posts/")
-    print(f"  Copy images/ into Firefly src/content/posts/images/")
-    print("=" * 60)
+    print("\n" + "═" * 50)
+    print(f"  🎉 导出完成！共 {count} 篇文章")
+    print(f"  📁 输出目录：{OUTPUT_DIR}")
+    print("─" * 50)
+    print(f"  📝 文章 → posts/ 目录 ({count} 篇)")
+    if IMAGES_DIR.exists():
+        img_count = len(list(IMAGES_DIR.glob("*")))
+        print(f"  🖼️  图片 → images/ 目录 ({img_count} 张)")
+    print("─" * 50)
+    print(f"  💡 导入博客：")
+    print(f"     posts/*.md   → 博客 src/content/posts/")
+    print(f"     images/*     → 博客 src/content/posts/images/")
+    print(f"  或直接用 --blog 参数一步到位")
+    print("═" * 50)
 
 
 # ── 入口 ─────────────────────────────────────────────────
