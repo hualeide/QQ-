@@ -1,89 +1,128 @@
-<div align="center">
+# 🔥 QZone Export v2.0
 
-# 🔥 QZone Export
+一键抓取 QQ 空间说说 + 日志 + 图片 + 评论，生成 **[Firefly](https://github.com/CuteLeaf/Firefly)** / **[Fuwari](https://github.com/saicaca/fuwari)** 博客兼容的 Markdown 文章。
 
-**一键抓取 QQ 空间 → 博客 Markdown**
-
-[![Python](https://img.shields.io/badge/Python-3.8+-blue)](https://www.python.org/)
-[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Release](https://img.shields.io/badge/Download-Release-brightgreen)](../../releases)
-
-*把那些年发过的矫情说说，变成你博客里最真实的日记。*
-
-</div>
+> 把那些年发过的矫情说说，变成你博客里最真实的日记。
 
 ---
 
-## 🎯 它能做什么
+## ✨ 功能
 
-- 🗣️ **说说** — 正文 + 图片 + 评论，一条不落
-- 📝 **日志** — 正文 + 图片 + 分类，全文导出
-- 🖼️ **图片** — 自动下载到本地，路径自动修复
-- 🔐 **零配置登录** — 自动读取 Chrome / Edge / Firefox 的 Cookie
-- 📦 **博客就绪** — 生成 Firefly / Fuwari 兼容的 Frontmatter
-- 🖥️ **封面图** — 自动设置 `image:`，博客卡片直接展示
+- 🗣️ **说说全量导出** — API 总量交叉校验，tid 去重，绝不漏一条
+- 📝 **日志导出** — 含正文、图片、分类
+- 🖼️ **图片并发下载** — 8线程并行 + 断点续传
+- 🔐 **自动登录** — 读 Chrome / Edge / Firefox（多Profile + AES解密）
+- 📦 **博客适配** — Firefly/Fuwari 兼容 Front Matter
+- 📋 **筛选导出** — 按年份、类型、是否含转发
+- ⏳ **断点续传** — `.progress.json` 记录进度，支持 `--resume`
+- 🛡️ **智能容错** — 多端点 failover、指数退避+抖动、WAF 自动等待
 
-## ⚡ 小白模式
+---
 
-| 平台 | 操作 |
+## 🚀 快速开始
+
+| 平台 | 命令 |
 |------|------|
-| 🪟 Windows | [下载 Release](../../releases) → 解压 → 双击 `QZone导出.exe` |
+| 🪟 Windows | 双击 `一键运行.bat` |
 | 🍎 Mac | 双击 `一键运行.command` |
-| 🐧 Linux | `./一键运行.sh` |
+| 🐧 Linux | `chmod +x 一键运行.sh && ./一键运行.sh` |
 
-> **Windows 用户无需安装 Python**，exe 自带运行环境。
-
-## 🔧 命令行模式
+或手动：
 
 ```bash
 pip install -r requirements.txt
-
-# 基础用法
-python qzone_export.py                    # 自动读 Cookie，交互输入 QQ 号
-python qzone_export.py 1234567890         # 指定 QQ 号
-
-# 🎯 一步到位：直接输出到 Firefly 博客
-python qzone_export.py --blog ../Firefly-master
+python main.py
 ```
+
+---
+
+## 📖 用法
+
+```bash
+# 默认：自动读浏览器Cookie，交互输入QQ
+python main.py
+
+# 指定QQ号
+python main.py 1234567890
+
+# 直接输出到博客
+python main.py --blog ../Firefly-master
+
+# 只导出2024年的说说
+python main.py --year 2024 --type shuoshuo
+
+# 排除转发
+python main.py --no-forward
+
+# 断点续传
+python main.py --resume
+
+# 手动获取Cookie指引
+python main.py --login
+```
+
+---
 
 ## 📁 输出结构
 
 ```
 qzone_output/
-├── posts/                    # Markdown 文章
-│   ├── 20260501-ss-abc.md   # 说说
-│   └── 20250601-blog-xyz.md # 日志
-└── images/                   # 配图（webp 优化）
+├── posts/
+│   ├── 20260501-ss-abc123.md    # 说说
+│   └── 20250601-blog-xxx.md     # 日志
+└── images/
+    └── xxxxxx.jpg
 ```
+
+---
 
 ## 📥 导入博客
 
+以 Firefly 为例：
+
 ```bash
-cp qzone_output/posts/*.md  你的博客/src/content/posts/
-cp qzone_output/images/*    你的博客/src/content/posts/images/
+# 复制文章
+cp qzone_output/posts/*.md your-blog/src/content/posts/
+# 复制图片
+cp qzone_output/images/* your-blog/src/content/posts/images/
 ```
 
-或直接用 `--blog` 参数跳过手动复制。
+然后 `npm run build` 即可。或用 `--blog` 参数一步到位。
 
-## 🔐 Cookie 怎么来
+---
 
-程序按优先级自动尝试：
+## 🔧 手动 Cookie
 
-1. 同目录的 `qzone_cookie.txt`（手动粘贴）
-2. Chrome 浏览器自动读取
-3. Edge 浏览器自动读取
-4. Firefox 浏览器自动读取
+如果自动读取失败：
 
-都没读到？运行 `python qzone_export.py login` 看指引，30 秒搞定。
+1. 浏览器打开 https://user.qzone.qq.com/ 并登录
+2. `F12` → `Application` → `Cookies` → 全选复制
+3. 粘贴到 `qzone_cookie.txt`
+4. 重新运行
 
-## ⚠️ 常见问题
+---
 
-| 现象 | 原因 | 解决 |
-|------|------|------|
-| `-3000` | Cookie 过期 | 重新登录 QQ 空间 |
-| `-10000` / `501` | 频率限制 | 等几分钟自动重试 |
-| 日志抓失败 | QQ 日志 API 已废弃 | 目前仅支持说说 |
+## 🛡️ 限流说明
+
+QQ 空间 API 有频率限制。程序使用指数退避 + 随机抖动策略，自动等待后重试。WAF 拦截（501）会自动等待 45-60 秒。
+
+---
+
+## 🏗️ 项目结构
+
+```
+qzone-export/
+├── main.py           # CLI入口 + 编排 + 进度管理
+├── config.py         # API端点/常量集中管理
+├── cookie.py         # 浏览器Cookie提取（Chrome/Edge/Firefox）
+├── api.py            # API客户端（多端点failover+退避）
+├── downloader.py     # 并发图片下载
+├── md_gen.py         # Markdown生成器
+└── requirements.txt
+```
+
+---
 
 ## 📄 License
 
-MIT — 随便用，随便改。
+MIT
