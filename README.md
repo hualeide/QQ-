@@ -1,103 +1,89 @@
+<div align="center">
+
 # 🔥 QZone Export
 
-一键抓取 QQ 空间说说 + 日志 + 图片 + 评论，生成 **[Firefly](https://github.com/CuteLeaf/Firefly)** / **[Fuwari](https://github.com/saicaca/fuwari)** 博客兼容的 Markdown 文章。
+**一键抓取 QQ 空间 → 博客 Markdown**
 
-> 把那些年发过的矫情说说，变成你博客里最真实的日记。
+[![Python](https://img.shields.io/badge/Python-3.8+-blue)](https://www.python.org/)
+[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![Release](https://img.shields.io/badge/Download-Release-brightgreen)](../../releases)
 
-## ✨ 功能
+*把那些年发过的矫情说说，变成你博客里最真实的日记。*
 
-- 🗣️ **说说** —— 含正文、图片、评论
-- 📝 **日志** —— 含正文、图片、分类
-- 🖼️ **图片** —— 自动下载到本地，修复路径
-- 🔐 **自动登录** —— 无需手动获取 Cookie，自动读 Chrome / Edge / Firefox
-- 📦 **博客适配** —— 生成的 Markdown 直接可导入 Firefly/Fuwari
+</div>
 
-## 🚀 快速开始
+---
 
-| 平台 | 一键运行 |
-|------|---------|
-| 🪟 Windows | 双击 `一键运行.bat` |
+## 🎯 它能做什么
+
+- 🗣️ **说说** — 正文 + 图片 + 评论，一条不落
+- 📝 **日志** — 正文 + 图片 + 分类，全文导出
+- 🖼️ **图片** — 自动下载到本地，路径自动修复
+- 🔐 **零配置登录** — 自动读取 Chrome / Edge / Firefox 的 Cookie
+- 📦 **博客就绪** — 生成 Firefly / Fuwari 兼容的 Frontmatter
+- 🖥️ **封面图** — 自动设置 `image:`，博客卡片直接展示
+
+## ⚡ 小白模式
+
+| 平台 | 操作 |
+|------|------|
+| 🪟 Windows | [下载 Release](../../releases) → 解压 → 双击 `QZone导出.exe` |
 | 🍎 Mac | 双击 `一键运行.command` |
-| 🐧 Linux | `chmod +x 一键运行.sh && ./一键运行.sh` |
+| 🐧 Linux | `./一键运行.sh` |
 
-或命令行：
+> **Windows 用户无需安装 Python**，exe 自带运行环境。
+
+## 🔧 命令行模式
 
 ```bash
 pip install -r requirements.txt
-python qzone_export.py
-# 或指定 QQ 号
-python qzone_export.py 1234567890
-# 或直接输出到 Firefly 博客
+
+# 基础用法
+python qzone_export.py                    # 自动读 Cookie，交互输入 QQ 号
+python qzone_export.py 1234567890         # 指定 QQ 号
+
+# 🎯 一步到位：直接输出到 Firefly 博客
 python qzone_export.py --blog ../Firefly-master
-# 或组合使用
-python qzone_export.py 1234567890 --blog ../Firefly-master
 ```
 
-程序会自动从浏览器读取 Cookie，抓取全部内容，输出到 `qzone_output/`:
+## 📁 输出结构
 
 ```
 qzone_output/
-├── posts/          # Markdown 文章
-│   ├── 20260501-ss-abc123.md
-│   └── 20250601-blog-xyz789.md
-└── images/         # 配图
-    └── xxxxxx.jpg
+├── posts/                    # Markdown 文章
+│   ├── 20260501-ss-abc.md   # 说说
+│   └── 20250601-blog-xyz.md # 日志
+└── images/                   # 配图（webp 优化）
 ```
 
 ## 📥 导入博客
 
-以 Firefly 为例：
-
 ```bash
-# 复制文章
-cp qzone_output/posts/*.md  your-blog/src/content/posts/
-
-# 复制图片
-cp qzone_output/images/*    your-blog/src/content/posts/images/
+cp qzone_output/posts/*.md  你的博客/src/content/posts/
+cp qzone_output/images/*    你的博客/src/content/posts/images/
 ```
 
-然后 `npm run build` 即可。
+或直接用 `--blog` 参数跳过手动复制。
 
-## 🔧 手动 Cookie
+## 🔐 Cookie 怎么来
 
-如果自动读取失败，可以手动获取：
+程序按优先级自动尝试：
 
-1. 浏览器打开 https://user.qzone.qq.com/ 并登录
-2. `F12` → `Application` → `Cookies` → 全选复制
-3. 粘贴到本目录的 `qzone_cookie.txt`
-4. 再次运行
+1. 同目录的 `qzone_cookie.txt`（手动粘贴）
+2. Chrome 浏览器自动读取
+3. Edge 浏览器自动读取
+4. Firefox 浏览器自动读取
 
-或直接运行 `python qzone_export.py login` 查看指引。
+都没读到？运行 `python qzone_export.py login` 看指引，30 秒搞定。
 
-## 📋 生成的文章格式
+## ⚠️ 常见问题
 
-```markdown
----
-title: "第一条说说内容"
-published: 2025-04-06
-description: "第一条说说内容的描述..."
-image: ./images/xxxxxx.jpg
-tags: [shuoshuo]
-category: 说说
-draft: false
----
-> 2025-04-06 17:24
-
-说说正文内容...
-
-![](./images/xxxxxx.jpg)
-
-**Comments:**
-- **朋友昵称**: 评论内容
-
----
-*from QZone*
-```
-
-## 🛡️ 限流说明
-
-QQ 空间 API 有频率限制。程序内置了重试和等待机制。如果遇到 `-10000` 或 `501` 错误，会自动等待后重试，一般几分钟内可恢复。
+| 现象 | 原因 | 解决 |
+|------|------|------|
+| `-3000` | Cookie 过期 | 重新登录 QQ 空间 |
+| `-10000` / `501` | 频率限制 | 等几分钟自动重试 |
+| 日志抓失败 | QQ 日志 API 已废弃 | 目前仅支持说说 |
 
 ## 📄 License
 
-MIT
+MIT — 随便用，随便改。
