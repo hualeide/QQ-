@@ -14,13 +14,16 @@
 
 ## 🚀 快速开始
 
+| 平台 | 一键运行 |
+|------|---------|
+| 🪟 Windows | 双击 `一键运行.bat` |
+| 🍎 Mac | 双击 `一键运行.command` |
+| 🐧 Linux | `chmod +x 一键运行.sh && ./一键运行.sh` |
+
+或命令行：
+
 ```bash
-# 1. 安装依赖
 pip install -r requirements.txt
-
-# 2. 确保浏览器已登录 QQ 空间 (https://user.qzone.qq.com/)
-
-# 3. 运行
 python qzone_export.py
 # 或指定 QQ 号
 python qzone_export.py 1234567890
