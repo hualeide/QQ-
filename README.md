@@ -24,6 +24,10 @@ pip install -r requirements.txt
 python qzone_export.py
 # 或指定 QQ 号
 python qzone_export.py 1234567890
+# 或直接输出到 Firefly 博客
+python qzone_export.py --blog ../Firefly-master
+# 或组合使用
+python qzone_export.py 1234567890 --blog ../Firefly-master
 ```
 
 程序会自动从浏览器读取 Cookie，抓取全部内容，输出到 `qzone_output/`:

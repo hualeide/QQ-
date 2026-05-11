@@ -3,11 +3,13 @@ QQ 空间内容导出工具
 一键抓取说说 + 日志 + 图片 + 评论，生成 Firefly / Fuwari 博客兼容 Markdown
 
 用法:
-  python qzone_export.py            → 自动读取浏览器 Cookie 并导出
-  python qzone_export.py QQ号       → 指定 QQ 号导出
-  python qzone_export.py login      → 手动获取 Cookie 指引
+  python qzone_export.py                  → 自动读取浏览器 Cookie 并导出
+  python qzone_export.py QQ号             → 指定 QQ 号导出
+  python qzone_export.py login            → 手动获取 Cookie 指引
+  python qzone_export.py --blog ../Firefly-master  → 直接输出到博客目录
 
 输出: ./qzone_output/posts/ (Markdown) + ./qzone_output/images/ (图片)
+      或 --blog 指定博客的 src/content/posts/ 目录
 
 Cookie 来源优先级:
   1. 同目录下的 qzone_cookie.txt
@@ -39,6 +41,14 @@ SCRIPT_DIR = Path(__file__).parent
 OUTPUT_DIR = SCRIPT_DIR / "qzone_output"
 POSTS_DIR = OUTPUT_DIR / "posts"
 IMAGES_DIR = OUTPUT_DIR / "images"
+
+def set_blog_output(blog_path):
+    """将输出路径设为 Firefly/Fuwari 博客的 content 目录"""
+    global OUTPUT_DIR, POSTS_DIR, IMAGES_DIR
+    blog = Path(blog_path).resolve()
+    POSTS_DIR = blog / "src" / "content" / "posts"
+    IMAGES_DIR = POSTS_DIR / "images"
+    OUTPUT_DIR = POSTS_DIR.parent  # 指向 content 目录
 
 # ── Cookie 读取 ─────────────────────────────────────────
 def load_cookie():
@@ -501,20 +511,35 @@ def export_all(qq, cookie_str):
 
 # ── 入口 ─────────────────────────────────────────────────
 if __name__ == "__main__":
-    # "login" 模式 - 打印手动指引
-    if len(sys.argv) > 1 and sys.argv[1] == "login":
-        print("\n=== Manual Cookie ===")
-        print("1. Open https://user.qzone.qq.com/ in browser, login")
-        print("2. F12 -> Application -> Cookies -> select all, copy")
-        print("3. Paste into qzone_cookie.txt next to this script")
-        print("\nOtherwise just run: python qzone_export.py")
-        print("It will auto-read cookies from Chrome/Edge/Firefox.\n")
-        sys.exit(0)
+    # 解析参数
+    args = sys.argv[1:]
+    blog_path = None
+    qq = None
 
-    # 确定 QQ 号
-    if len(sys.argv) > 1:
-        qq = sys.argv[1]
-    else:
+    i = 0
+    while i < len(args):
+        if args[i] == "--blog" and i + 1 < len(args):
+            blog_path = args[i + 1]
+            i += 2
+        elif args[i] == "login":
+            print("\n=== Manual Cookie ===")
+            print("1. Open https://user.qzone.qq.com/ in browser, login")
+            print("2. F12 -> Application -> Cookies -> select all, copy")
+            print("3. Paste into qzone_cookie.txt next to this script")
+            print("\nOtherwise just run: python qzone_export.py")
+            print("It will auto-read cookies from Chrome/Edge/Firefox.\n")
+            sys.exit(0)
+        elif not args[i].startswith("--"):
+            qq = args[i]
+            i += 1
+        else:
+            i += 1
+
+    if blog_path:
+        set_blog_output(blog_path)
+        print(f"[Info] 输出到博客: {POSTS_DIR}")
+
+    if not qq:
         qq = input("QQ number: ").strip()
 
     if not qq:
